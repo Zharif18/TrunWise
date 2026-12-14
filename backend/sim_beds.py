@@ -3,12 +3,13 @@ import hashlib
 import hmac
 import json
 import math
+import os
 import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
-GATEWAY_URL = "http://127.0.0.1:8000"
+GATEWAY_URL = os.environ.get("GATEWAY_URL", "http://127.0.0.1:8000")
 DEVICE_SECRET = b"turnwise-mvp-shared-key-2026"
 
 
