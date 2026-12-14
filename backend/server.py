@@ -569,7 +569,12 @@ def _make_seed_grid(pose: str) -> List[List[float]]:
     zones = [(3.2, col_c, 0.80, 1.3), (7.5, col_c, 0.94, 1.5), (13.0, col_c, 0.72, 1.1)]
     for r in range(16):
         for c in range(8):
-            v = 0.05 + sum(amp * math.exp(-(((r - zr) ** 2) / (rad * 1.4) + ((c - zc) ** 2) / rad)) for zr, zc, amp, rad in zones)
+            v = 0.05 + sum(
+                amp * math.exp(
+                    -(((r - zr) ** 2) / (rad * 1.4) + ((c - zc) ** 2) / rad)
+                )
+                for zr, zc, amp, rad in zones
+            )
             grid[r][c] = round(min(1.0, max(0.0, v)), 3)
     return grid
 
