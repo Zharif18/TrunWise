@@ -28,12 +28,12 @@ export function drawPressureGrid(canvas, grid16x8, centroidX = 0.5, centroidY = 
   const ch = H / 16;
 
   ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 1;
   for (let r = 0; r < 16; r++) {
     for (let c = 0; c < 8; c++) {
       ctx.fillStyle = heatColor(grid16x8[r][c] ?? 0);
       ctx.fillRect(c * cw, r * ch, cw, ch);
-      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-      ctx.lineWidth = 1;
       ctx.strokeRect(c * cw, r * ch, cw, ch);
     }
   }
