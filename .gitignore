@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.db
+.pytest_cache/
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+.env
+.env.local
+
+# Playwright / IDE
+.playwright-mcp/
+.vscode/
+.DS_Store
