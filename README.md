@@ -100,3 +100,51 @@ py backend/sim_beds.py
 cd frontend
 npm run dev
 ```
+
+## Dashboard and Controls
+
+Open http://localhost:5173 to view:
+
+- a live, ranked turn-next queue;
+- six interactive 3D ward beds;
+- nurse and patient avatars;
+- live `16 x 8` pressure heatmaps;
+- patient assignment and DPDP-style consent fields;
+- protocol threshold settings;
+- bed timers and demo scenario controls;
+- before-and-after pressure snapshots;
+- the SHA-256 care ledger and audit status.
+
+## Configuration
+
+The frontend uses these optional environment variables:
+
+| Variable | Default |
+|---|---|
+| `VITE_API_URL` | `http://127.0.0.1:8000` |
+| `VITE_WS_URL` | `ws://127.0.0.1:8000/ws` |
+
+The backend supports:
+
+| Variable | Default |
+|---|---|
+| `TURNWISE_DB_PATH` | `backend/turnwise.db` |
+| `WITNESS_URL` | `http://127.0.0.1:8001/head` |
+
+The witness service can receive `WITNESS_DB_PATH` for an alternate SQLite database location.
+
+## Main API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/ingest` | Validate and process signed bed telemetry |
+| `POST` | `/turns/confirm` | Confirm a sensor-verifiable reposition |
+| `POST` | `/beds/{bed_id}/calibrate` | Record an empty-bed pressure baseline |
+| `POST` | `/beds/{bed_id}/assign` | Update pseudonymous patient and consent state |
+| `POST` | `/config/thresholds` | Update turn and relief thresholds |
+| `GET` | `/state` | Read the complete current ward state |
+| `GET` | `/metrics/ward` | Read compliance and packet-quality metrics |
+| `GET` | `/audit/verify` | Verify the ledger and witness head |
+| `GET` | `/audit/export` | Export turn records as CSV |
+| `POST` | `/sim/command` | Send a demo scenario command |
+| `WS` | `/ws` | Receive live ward-state updates |
