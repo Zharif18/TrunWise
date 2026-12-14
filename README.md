@@ -148,3 +148,66 @@ The witness service can receive `WITNESS_DB_PATH` for an alternate SQLite databa
 | `GET` | `/audit/export` | Export turn records as CSV |
 | `POST` | `/sim/command` | Send a demo scenario command |
 | `WS` | `/ws` | Receive live ward-state updates |
+
+## Verification
+
+Run the backend test suite:
+
+```powershell
+py -m pytest backend/tests/test_bench.py -v
+```
+
+Build the frontend:
+
+```powershell
+cd frontend
+npm run build
+```
+
+The automated bench suite covers valid and fake turns, signature and replay checks, calibration, assignments, configurable thresholds, metrics, audit verification, and CSV export.
+
+## Security and Privacy
+
+- The demo uses no cameras or audio.
+- The frontend and database use pseudonymous patient identifiers.
+- Device packets are checked for registered IDs, HMAC signatures, and monotonic counters.
+- The ledger uses SHA-256 records linked by `prev_hash` and `entry_hash`.
+- The witness service records the chain head outside the main ward database.
+- Ledger updates and deletes are rejected by SQLite triggers.
+- The prototype is tamper-evident, not tamper-proof.
+- HMAC secrets and database files must be managed securely in a production deployment.
+
+## Repository Layout
+
+```text
+TrunWise/
+├── backend/
+│   ├── server.py
+│   ├── witness.py
+│   ├── sim_beds.py
+│   └── tests/
+│       └── test_bench.py
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── WardScene.jsx
+│   │   ├── WardModels.jsx
+│   │   ├── ThermalSheet3D.jsx
+│   │   └── HeatmapCanvas.js
+│   ├── package.json
+│   └── vite.config.js
+├── start_all.ps1
+└── README.md
+```
+
+## Deployment Notes
+
+The frontend can be deployed to a static host such as Vercel. Set `VITE_API_URL` and `VITE_WS_URL` to the public backend addresses.
+
+The FastAPI gateway and witness service require persistent Python hosts because they maintain WebSocket connections and SQLite state. Render, Railway, or a self-hosted server are suitable options. Production storage should use a persistent volume or managed database-compatible architecture.
+
+All patient, sensor, and ward data in the included simulator is synthetic.
+
+## Clinical Status
+
+TurnWise demonstrates a feasible low-cost pressure-relief workflow but has not been clinically validated. Any hospital deployment requires ethics review, clinical workflow validation, hardware calibration, privacy review, medical-device regulatory review, and integration with the hospital's existing records and incident systems.
