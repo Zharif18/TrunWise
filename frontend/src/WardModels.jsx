@@ -114,6 +114,7 @@ export function NurseAvatar({ targetBedId, bedPositions }) {
     }
     return new THREE.Vector3(-5.3, 0, 0.2); // Home at Nurse Station
   }, [targetBedId, bedPositions]);
+  const direction = useMemo(() => new THREE.Vector3(), []);
 
   useFrame(({ clock }, delta) => {
     if (!nurseRef.current) return;
@@ -121,11 +122,11 @@ export function NurseAvatar({ targetBedId, bedPositions }) {
     const dist = pos.distanceTo(targetPos);
 
     if (dist > 0.08) {
-      const dir = targetPos.clone().sub(pos).normalize();
+      direction.copy(targetPos).sub(pos).normalize();
       const step = Math.min(dist, delta * 4.5);
-      pos.addScaledVector(dir, step);
+      pos.addScaledVector(direction, step);
 
-      const yaw = Math.atan2(dir.x, dir.z);
+      const yaw = Math.atan2(direction.x, direction.z);
       nurseRef.current.rotation.y = yaw;
 
       // Walking limb swing
