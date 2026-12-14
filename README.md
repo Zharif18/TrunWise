@@ -53,3 +53,50 @@ The prototype uses two SQLite databases:
 - `backend/witness.db` stores the independently recorded latest chain head and entry count.
 
 SQLite files and cache directories are ignored by Git. Ledger update and delete operations are blocked by database triggers.
+
+## Prerequisites
+
+- Windows 10 or 11
+- Python 3.10 or newer
+- Node.js 18 or newer
+- npm
+
+Install the backend Python dependencies:
+
+```powershell
+py -m pip install fastapi uvicorn pydantic pytest httpx
+```
+
+Install the frontend dependencies:
+
+```powershell
+cd frontend
+npm install
+```
+
+## Run the Prototype
+
+The repository includes `start_all.ps1`, which starts the witness, gateway, simulator, and Vite frontend.
+
+```powershell
+cd <repository-root>
+powershell -ExecutionPolicy Bypass -File .\start_all.ps1
+```
+
+The services are available at:
+
+| Service | Address |
+|---|---|
+| 3D frontend | http://localhost:5173 |
+| Ward gateway | http://localhost:8000 |
+| Independent witness | http://localhost:8001 |
+
+To start each process in separate terminals:
+
+```powershell
+py backend/witness.py
+py backend/server.py
+py backend/sim_beds.py
+cd frontend
+npm run dev
+```
