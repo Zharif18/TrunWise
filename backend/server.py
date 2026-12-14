@@ -612,27 +612,36 @@ def _build_clinical_summary(b: dict, status: str) -> dict:
 def _get_sleep_history(limit_per_bed: int = 6) -> Dict[str, List[dict]]:
     conn = get_conn()
     rows = conn.execute(
-        "SELECT id, bed_id, pose, grid_json, centroid_x, centroid_y, moisture_sacrum, temp_sacrum, duration_sec, clinical_note, timestamp FROM bed_sleep_history ORDER BY id DESC"
+        """
+        SELECT id, bed_id, pose, grid_json, centroid_x, centroid_y,
+               moisture_sacrum, temp_sacrum, duration_sec, clinical_note, timestamp
+        FROM (
+            SELECT *, ROW_NUMBER() OVER (PARTITION BY bed_id ORDER BY id DESC) AS row_num
+            FROM bed_sleep_history
+        )
+        WHERE row_num <= ?
+        ORDER BY id DESC
+        """,
+        (limit_per_bed,),
     ).fetchall()
     conn.close()
     grouped: Dict[str, List[dict]] = {}
     for r in rows:
         bid = r["bed_id"]
         lst = grouped.setdefault(bid, [])
-        if len(lst) < limit_per_bed:
-            lst.append({
-                "id": r["id"],
-                "bed_id": bid,
-                "pose": r["pose"],
-                "grid_16x8": json.loads(r["grid_json"]),
-                "centroid_x": r["centroid_x"],
-                "centroid_y": r["centroid_y"],
-                "moisture_sacrum": r["moisture_sacrum"],
-                "temp_sacrum": r["temp_sacrum"],
-                "duration_sec": r["duration_sec"],
-                "clinical_note": r["clinical_note"],
-                "timestamp": r["timestamp"],
-            })
+        lst.append({
+            "id": r["id"],
+            "bed_id": bid,
+            "pose": r["pose"],
+            "grid_16x8": json.loads(r["grid_json"]),
+            "centroid_x": r["centroid_x"],
+            "centroid_y": r["centroid_y"],
+            "moisture_sacrum": r["moisture_sacrum"],
+            "temp_sacrum": r["temp_sacrum"],
+            "duration_sec": r["duration_sec"],
+            "clinical_note": r["clinical_note"],
+            "timestamp": r["timestamp"],
+        })
     return grouped
 
 

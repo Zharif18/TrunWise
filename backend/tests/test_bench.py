@@ -3,6 +3,7 @@ import csv
 import hashlib
 import hmac
 import io
+import json
 import os
 import sqlite3
 import sys
@@ -382,3 +383,27 @@ def test_offline_burst_metrics_and_csv_export(isolated_env):
     assert rows[0]["bed_id"] == "Ward_A_Bed_03"
     assert rows[0]["nurse_id"] == "nurse_burst"
     assert rows[0]["chain_status"] == "VALID"
+
+
+def test_sleep_history_is_limited_per_bed_and_newest_first(isolated_env):
+    _, db_file, _ = isolated_env
+    conn = sqlite3.connect(db_file)
+    for index in range(8):
+        conn.execute(
+            """
+            INSERT INTO bed_sleep_history (
+                bed_id, pose, grid_json, centroid_x, centroid_y, moisture_sacrum,
+                temp_sacrum, duration_sec, clinical_note, timestamp
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "Ward_A_Bed_01", "supine", json.dumps(make_grid()), 0.5, 0.5,
+                0.2, 36.5, 60, str(index), str(index),
+            ),
+        )
+    conn.commit()
+    conn.close()
+
+    history = server._get_sleep_history(limit_per_bed=3)["Ward_A_Bed_01"]
+
+    assert [row["clinical_note"] for row in history] == ["7", "6", "5"]
