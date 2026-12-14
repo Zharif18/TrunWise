@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 
 GATEWAY_URL = os.environ.get("GATEWAY_URL", "http://127.0.0.1:8000")
 DEVICE_SECRET = b"turnwise-mvp-shared-key-2026"
+ROW_NORMALIZED = tuple(r / 15.0 for r in range(16))
+COL_NORMALIZED = tuple(c / 7.0 for c in range(8))
 
 
 def sign_packet(device_id: str, counter: int, timestamp: str) -> str:
@@ -44,8 +46,8 @@ def make_grid(pose: str, jitter: float = 0.0):
             grid[r][c] = val
             if val > 0.15:
                 total_w += val
-                cx_sum += val * (c / 7.0)
-                cy_sum += val * (r / 15.0)
+                cx_sum += val * COL_NORMALIZED[c]
+                cy_sum += val * ROW_NORMALIZED[r]
 
     cx = round(cx_sum / total_w, 3) if total_w > 0 else 0.5
     cy = round(cy_sum / total_w, 3) if total_w > 0 else 0.5

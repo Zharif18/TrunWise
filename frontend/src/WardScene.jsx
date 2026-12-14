@@ -12,6 +12,7 @@ const BED_POSITIONS = {
   Ward_A_Bed_05: [0.2, 0, 2.6],
   Ward_A_Bed_06: [4.2, 0, 2.6],
 };
+const BED_ENTRIES = Object.entries(BED_POSITIONS);
 
 function CameraRig({ selectedBed, controlsRef }) {
   const { camera } = useThree();
@@ -68,7 +69,7 @@ export default function WardScene({ beds, selectedBed, onSelectBed, previewSnaps
       <NurseAvatar targetBedId={nurseTargetBed} bedPositions={BED_POSITIONS} />
 
       {/* 6 Detailed Ward Beds with Articulated Patient Avatars */}
-      {Object.entries(BED_POSITIONS).map(([bedId, pos]) => (
+      {BED_ENTRIES.map(([bedId, pos]) => (
         <DetailedHospitalBed
           key={bedId}
           bedId={bedId}
