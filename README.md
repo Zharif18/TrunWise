@@ -1,10 +1,31 @@
-# TurnWise — 3D Ward Digital Twin, Pressure-Dose Prioritization & Tamper-Evident Care Ledger
+# TurnWise
 
-**Automated under-sheet pressure-relief sensing, risk-ranked turn prioritization, 3D ward visualization, and cryptographically chained care records for hospital wards and ICUs.**
+TurnWise is a prototype 3D ward digital twin for pressure-injury prevention. It combines a simulated or physical `16 x 8` under-sheet pressure mat, a FastAPI dose engine, a React Three Fiber ward view, and a tamper-evident care ledger.
 
-TurnWise replaces handwritten turn charts and unverified reminders with an end-to-end **FastAPI + SQLite + Witness Server + React Three Fiber (3D)** platform. A thin under-sheet `16 × 8` Velostat pressure mat detects which body zones have stayed loaded too long, ranks which bed needs turning next, verifies from the sensor that a real turn relieved sacral pressure, and records every turn in a SHA-256 hash-chained ledger cross-checked by an independent Witness server.
+The system ranks beds by turn urgency, checks whether an actual pressure-relieving reposition has occurred, and records confirmed turns in a SHA-256 hash-chained SQLite ledger that is cross-checked by a separate witness service.
 
-> **Scope Boundary:** TurnWise is a nursing workflow and compliance tool. It does not diagnose wounds or replace clinical judgement.
+> TurnWise is a nursing workflow and research prototype. It does not diagnose pressure injuries and does not replace clinical judgment.
+
+## Key Capabilities
+
+- **Pressure-aware turn queue:** Prioritizes beds as `OVERDUE`, `DUE_SOON`, `TURN_READY`, or `SAFE`.
+- **Two-condition turn verification:** Requires both a centroid shift and sustained sacral decompression.
+- **3D ward visualization:** Displays six beds, nurse and patient avatars, live pressure grids, and ward status.
+- **Thermal-sheet history:** Replays posture and `16 x 8` pressure snapshots as a 3D thermal view.
+- **Tamper-evident audit ledger:** Chains turn records with SHA-256 and records the chain head at an independent witness.
+- **Packet integrity controls:** HMAC signatures, device registration, monotonic counters, and replay rejection.
+- **Privacy-conscious demo data:** Uses pseudonymous patient identifiers and stores no real patient names.
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Ward gateway | Python, FastAPI, Uvicorn |
+| Pressure ledger | SQLite |
+| Independent witness | Python, FastAPI, SQLite |
+| Telemetry demo | Python hardware simulator |
+| Frontend | React, Vite, Tailwind CSS |
+| 3D ward | React Three Fiber, Three.js, Drei |
 
 ---
 
